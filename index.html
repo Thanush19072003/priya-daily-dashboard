@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Priya's Day 💗</title>
+<style>
+  body{font-family:system-ui,-apple-system,sans-serif;background:#fff5f0;color:#3d2c29;margin:0;padding:16px}
+  .wrap{max-width:640px;margin:0 auto}
+  h1{font-size:26px;margin:8px 0 2px}
+  .sub{color:#8a6d66;margin:0 0 14px}
+  .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  input[type=date]{padding:9px;border:1px solid #f0c9bb;border-radius:10px;background:#fff;font-size:15px}
+  button{padding:10px 16px;border:0;border-radius:10px;background:#e86a5a;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+  button:active{opacity:.85}
+  .slot{background:#fff;border:1px solid #f6ddd2;border-radius:14px;padding:12px;margin-bottom:10px}
+  .slot.filled{border-color:#f2a65a;background:#fffaf4}
+  .hour{font-weight:700;margin-bottom:8px}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .row input[type=text]{flex:1 1 100%;padding:10px;border:1px solid #ecd5cb;border-radius:10px;font-size:15px;box-sizing:border-box}
+  .row select{flex:1;padding:9px;border:1px solid #ecd5cb;border-radius:10px;background:#fff;font-size:14px}
+  #status{margin:10px 0;font-weight:600;color:#c24e3f;min-height:20px}
+  .progress{height:10px;background:#f6ddd2;border-radius:99px;overflow:hidden;margin-bottom:14px}
+  .saveOne{flex:1 1 100%;padding:9px;font-size:14px;background:#fff;color:#c24e3f;border:1.5px solid #f2a65a}
+  .progress div{height:100%;background:#f2a65a;width:0;transition:width .3s}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Priya's Day 💗</h1>
+  <p class="sub">8am – 8pm</p>
+  <div class="bar">
+    <input type="date" id="day">
+    <button id="loadBtn" type="button">Load</button>
+    <button id="saveBtn" type="button">Save all ✓</button>
+  </div>
+  <div class="progress"><div id="prog"></div></div>
+  <div id="status"></div>
+  <div id="slots"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  // ===== Thanush: paste your 2 Supabase values here (Step in README) =====
+  const SUPABASE_URL = "PASTE_SUPABASE_URL_HERE";
+  const SUPABASE_ANON_KEY = "PASTE_SUPABASE_ANON_KEY_HERE";
+  // =======================================================================
+
+  const CATEGORIES = ["", "Food time (break)", "Studying", "Went out with friends/family", "Work in home", "Went to class", "Function", "Not well (rest)", "Other"];
+  const MOODS = ["", "😄 Good", "😐 Okay", "😴 Tired", "😢 Low", "🤒 Sick"];
+  const HOURS = [8,9,10,11,12,13,14,15,16,17,18,19]; // 8am-8pm slots
+  const statusEl = document.getElementById("status");
+  const slotsEl = document.getElementById("slots");
+  const dayEl = document.getElementById("day");
+
+  function label(h){
+    const fmt = x => ((x + 11) % 12 + 1) + (x < 12 ? "am" : "pm");
+    return fmt(h) + " – " + fmt(h + 1);
+  }
+  function todayIST(){
+    return new Intl.DateTimeFormat("en-CA", {timeZone:"Asia/Kolkata"}).format(new Date());
+  }
+  function buildSlots(){
+    slotsEl.innerHTML = "";
+    HOURS.forEach(h => {
+      const d = document.createElement("div");
+      d.className = "slot"; d.id = "slot-" + h;
+      d.innerHTML =
+        '<div class="hour">' + label(h) + '</div>' +
+        '<div class="row"><input type="text" placeholder="What did you do?" id="act-' + h + '">' +
+        '<select id="cat-' + h + '">' + CATEGORIES.map(c => '<option>' + c + '</option>').join("") + '</select>' +
+        '<select id="mood-' + h + '">' + MOODS.map(m => '<option>' + m + '</option>').join("") + '</select>' +
+        '<button type="button" class="saveOne" data-hour="' + h + '">Save this hour ✓</button></div>';
+      slotsEl.appendChild(d);
+    });
+    updateProgress();
+  }
+  function updateProgress(){
+    const filled = HOURS.filter(h => document.getElementById("act-" + h).value.trim() || document.getElementById("cat-" + h).value).length;
+    document.getElementById("prog").style.width = (filled / HOURS.length * 100) + "%";
+    HOURS.forEach(h => document.getElementById("slot-" + h).classList.toggle(
+      "filled", !!(document.getElementById("act-" + h).value.trim() || document.getElementById("cat-" + h).value)));
+    return filled;
+  }
+  slotsEl.addEventListener("input", updateProgress);
+  slotsEl.addEventListener("click", async e => {
+    const btn = e.target.closest(".saveOne"); if (!btn) return;
+    const h = +btn.dataset.hour;
+    const db = client(); if (!db) return;
+    if (!document.getElementById("act-" + h).value.trim() && !document.getElementById("cat-" + h).value) {
+      statusEl.textContent = "Fill " + label(h) + " first 🙂"; return;
+    }
+    btn.textContent = "Saving…";
+    const { error } = await db.from("priya_day_slots").upsert({
+      day: dayEl.value, hour: h,
+      activity: document.getElementById("act-" + h).value.trim(),
+      category: document.getElementById("cat-" + h).value,
+      mood: document.getElementById("mood-" + h).value,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "day,hour" });
+    btn.textContent = error ? "Try again" : "Saved ✓";
+    statusEl.textContent = error ? "❌ " + error.message : "Saved ✓ " + label(h) + " for " + dayEl.value;
+    setTimeout(() => btn.textContent = "Save this hour ✓", 2000);
+    updateProgress();
+  });
+
+  function client(){
+    if (SUPABASE_URL.includes("PASTE_")) {
+      statusEl.textContent = "⚠️ Supabase URL/key not pasted yet — see README Step 4.";
+      return null;
+    }
+    return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
+
+  async function load(){
+    const db = client(); if (!db) return;
+    statusEl.textContent = "Loading…";
+    const { data, error } = await db.from("priya_day_slots")
+      .select("*").eq("day", dayEl.value).order("hour");
+    if (error) { statusEl.textContent = "❌ " + error.message; return; }
+    buildSlots();
+    (data || []).forEach(r => {
+      if (!document.getElementById("act-" + r.hour)) return;
+      document.getElementById("act-" + r.hour).value = r.activity || "";
+      document.getElementById("cat-" + r.hour).value = r.category || "";
+      document.getElementById("mood-" + r.hour).value = r.mood || "";
+    });
+    statusEl.textContent = "Loaded " + dayEl.value + " — " + updateProgress() + "/12 hours filled.";
+  }
+
+  async function save(){
+    const db = client(); if (!db) return;
+    const rows = HOURS
+      .filter(h => document.getElementById("act-" + h).value.trim() || document.getElementById("cat-" + h).value)
+      .map(h => ({
+        day: dayEl.value, hour: h,
+        activity: document.getElementById("act-" + h).value.trim(),
+        category: document.getElementById("cat-" + h).value,
+        mood: document.getElementById("mood-" + h).value,
+        updated_at: new Date().toISOString()
+      }));
+    if (!rows.length) { statusEl.textContent = "Fill at least one hour first 🙂"; return; }
+    statusEl.textContent = "Saving…";
+    const { error } = await db.from("priya_day_slots")
+      .upsert(rows, { onConflict: "day,hour" });
+    statusEl.textContent = error ? "❌ " + error.message
+      : "Saved ✓ " + rows.length + "/12 hours for " + dayEl.value;
+  }
+
+  dayEl.value = todayIST();
+  buildSlots();
+  document.getElementById("loadBtn").onclick = load;
+  document.getElementById("saveBtn").onclick = save;
+  dayEl.onchange = load;
+  load();
+</script>
+</body>
+</html>
