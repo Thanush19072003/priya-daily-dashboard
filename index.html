@@ -5,45 +5,125 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Priya's Day 💗</title>
 <style>
-  body{font-family:system-ui,-apple-system,sans-serif;background:#fff5f0;color:#3d2c29;margin:0;padding:16px}
+  :root{--bg:#fff5f0;--card:#fff;--ink:#3d2c29;--muted:#8a6d66;--line:#f6ddd2;--accent:#e86a5a;--accent2:#f2a65a}
+  body.dark{--bg:#241a18;--card:#33231f;--ink:#ffe9e0;--muted:#c9a79c;--line:#4d332c}
+  body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:16px 16px 84px}
   .wrap{max-width:640px;margin:0 auto}
   h1{font-size:26px;margin:8px 0 2px}
-  .sub{color:#8a6d66;margin:0 0 14px}
+  h2{font-size:19px;margin:4px 0 10px}
+  .sub{color:var(--muted);margin:0 0 14px}
   .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
-  input[type=date]{padding:9px;border:1px solid #f0c9bb;border-radius:10px;background:#fff;font-size:15px}
-  button{padding:10px 16px;border:0;border-radius:10px;background:#e86a5a;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+  input,select,textarea{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:15px;box-sizing:border-box}
+  button{padding:10px 16px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
   button:active{opacity:.85}
-  .slot{background:#fff;border:1px solid #f6ddd2;border-radius:14px;padding:12px;margin-bottom:10px}
-  .slot.filled{border-color:#f2a65a;background:#fffaf4}
+  .slot,.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+  .slot.filled{border-color:var(--accent2)}
   .hour{font-weight:700;margin-bottom:8px}
   .row{display:flex;gap:8px;flex-wrap:wrap}
-  .row input[type=text]{flex:1 1 100%;padding:10px;border:1px solid #ecd5cb;border-radius:10px;font-size:15px;box-sizing:border-box}
-  .row select{flex:1;padding:9px;border:1px solid #ecd5cb;border-radius:10px;background:#fff;font-size:14px}
-  #status{margin:10px 0;font-weight:600;color:#c24e3f;min-height:20px}
-  .progress{height:10px;background:#f6ddd2;border-radius:99px;overflow:hidden;margin-bottom:14px}
-  .saveOne{flex:1 1 100%;padding:9px;font-size:14px;background:#fff;color:#c24e3f;border:1.5px solid #f2a65a}
-  .progress div{height:100%;background:#f2a65a;width:0;transition:width .3s}
+  .row input[type=text]{flex:1 1 100%}
+  .row select{flex:1}
+  .saveOne{flex:1 1 100%;padding:9px;font-size:14px;background:var(--card);color:var(--accent);border:1.5px solid var(--accent2)}
+  #status{margin:10px 0;font-weight:600;color:var(--accent);min-height:20px}
+  .progress{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:14px}
+  .progress div{height:100%;background:var(--accent2);width:0;transition:width .3s}
+  .tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+  .tabs button{background:none;color:var(--muted);font-size:13px;padding:6px 10px}
+  .tabs button.on{color:var(--accent)}
+  .page{display:none}.page.on{display:block}
+  .big{font-size:30px;font-weight:800}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .barRow{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+  .barRow span{width:86px;color:var(--muted)}
+  .track{flex:1;height:14px;background:var(--line);border-radius:99px;overflow:hidden}
+  .fill{height:100%;background:var(--accent2)}
+  .fill.study{background:var(--accent)}
+  .item{border-top:1px solid var(--line);padding:10px 0}
+  .item:first-of-type{border-top:0}
+  .muted{color:var(--muted);font-size:14px}
+  form .full{width:100%;margin-bottom:8px}
+  a{color:var(--accent)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Priya's Day 💗</h1>
-  <p class="sub">8am – 8pm</p>
-  <div class="bar">
-    <input type="date" id="day">
-    <button id="loadBtn" type="button">Load</button>
-    <button id="saveBtn" type="button">Save all ✓</button>
-  </div>
-  <div class="progress"><div id="prog"></div></div>
+  <p class="sub">8am – 8pm · Made with love, for Priya</p>
   <div id="status"></div>
-  <div id="slots"></div>
+
+  <!-- TODAY -->
+  <section class="page on" id="page-today">
+    <div class="bar">
+      <input type="date" id="day">
+      <button id="loadBtn" type="button">Load</button>
+      <button id="saveBtn" type="button">Save all ✓</button>
+    </div>
+    <div class="progress"><div id="prog"></div></div>
+    <div id="slots"></div>
+  </section>
+
+  <!-- MONTHLY REPORT -->
+  <section class="page" id="page-report">
+    <h2>Monthly Report 📊</h2>
+    <div class="bar"><input type="month" id="reportMonth"><button id="reportBtn" type="button">Show</button></div>
+    <div class="grid">
+      <div class="card"><div class="muted">📚 Studying</div><div class="big" id="studyHours">–</div><div class="muted" id="studyCompare"></div></div>
+      <div class="card"><div class="muted">🏫 Went to class</div><div class="big" id="classHours">–</div><div class="muted" id="classCompare"></div></div>
+    </div>
+    <div class="card"><h2>Week by week</h2><div id="weekly"></div></div>
+    <div class="card"><h2>All activities this month</h2><div id="allCats"></div></div>
+  </section>
+
+  <!-- STUDY MATERIALS + THOZHI -->
+  <section class="page" id="page-materials">
+    <h2>Study Materials 📚</h2>
+    <p class="muted">Save notes and links the way you like, Priya — your own subject names, your own style.</p>
+    <form id="matForm" class="card">
+      <input class="full" id="matSubject" placeholder="Subject (your own name for it)" required>
+      <input class="full" id="matTitle" placeholder="Title" required>
+      <input class="full" id="matLink" placeholder="Link (optional, https://…)">
+      <textarea class="full" id="matNote" rows="3" placeholder="Note (optional)"></textarea>
+      <button type="submit">Save material ✓</button>
+    </form>
+    <div class="card" id="matList"><p class="muted">Loading…</p></div>
+
+    <h2>Thozhi 💗</h2>
+    <div class="card">
+      <p class="muted">Doubt irukka? Kelu! Write your study doubt here and save it — Thanush will see it and get you the answer.</p>
+      <form id="doubtForm">
+        <textarea class="full" id="doubtText" rows="3" placeholder="Your doubt…" required></textarea>
+        <button type="submit">Save doubt ✓</button>
+      </form>
+      <div id="doubtList"></div>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section class="page" id="page-profile">
+    <h2>Profile 🌸</h2>
+    <div class="card"><div class="big">Priya</div><div class="muted">Priya's Day, 8am–8pm</div></div>
+    <div class="grid">
+      <div class="card"><div class="muted">🔥 Streak</div><div class="big" id="streak">–</div><div class="muted">days in a row filled</div></div>
+      <div class="card"><div class="muted">This month total</div><div class="big" id="monthTotal">–</div><div class="muted" id="monthDetail"></div></div>
+    </div>
+    <div class="card">
+      <h2>Settings</h2>
+      <label><input type="checkbox" id="darkToggle"> Dark colour theme</label>
+    </div>
+  </section>
 </div>
+
+<nav class="tabs">
+  <button data-page="today" class="on">🏠<br>Today</button>
+  <button data-page="report">📊<br>Report</button>
+  <button data-page="materials">📚<br>Materials</button>
+  <button data-page="profile">🌸<br>Profile</button>
+</nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
   // ===== Thanush: paste your 2 Supabase values here (Step in README) =====
-  const SUPABASE_URL = "PASTE_SUPABASE_URL_HERE";
-  const SUPABASE_ANON_KEY = "PASTE_SUPABASE_ANON_KEY_HERE";
+  const SUPABASE_URL = "https://ilclmskeudzuhxdbajsa.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_zanLAxwKH7NyW6TihxrOGQ_wSpq8uHr";
   // =======================================================================
 
   const CATEGORIES = ["", "Food time (break)", "Studying", "Went out with friends/family", "Work in home", "Went to class", "Function", "Not well (rest)", "Other"];
@@ -52,6 +132,7 @@
   const statusEl = document.getElementById("status");
   const slotsEl = document.getElementById("slots");
   const dayEl = document.getElementById("day");
+  const esc = s => String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
   function label(h){
     const fmt = x => ((x + 11) % 12 + 1) + (x < 12 ? "am" : "pm");
@@ -60,6 +141,24 @@
   function todayIST(){
     return new Intl.DateTimeFormat("en-CA", {timeZone:"Asia/Kolkata"}).format(new Date());
   }
+  function client(){
+    if (SUPABASE_URL.includes("PASTE_")) {
+      statusEl.textContent = "⚠️ Supabase URL/key not pasted yet — see README Step 4.";
+      return null;
+    }
+    return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
+
+  // ---------- Tabs ----------
+  document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+    document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", p.id === "page-" + b.dataset.page));
+    if (b.dataset.page === "report") loadReport();
+    if (b.dataset.page === "materials") { loadMaterials(); loadDoubts(); }
+    if (b.dataset.page === "profile") loadProfile();
+  });
+
+  // ---------- Today ----------
   function buildSlots(){
     slotsEl.innerHTML = "";
     HOURS.forEach(h => {
@@ -82,6 +181,13 @@
       "filled", !!(document.getElementById("act-" + h).value.trim() || document.getElementById("cat-" + h).value)));
     return filled;
   }
+  function rowFor(h){
+    return { day: dayEl.value, hour: h,
+      activity: document.getElementById("act-" + h).value.trim(),
+      category: document.getElementById("cat-" + h).value,
+      mood: document.getElementById("mood-" + h).value,
+      updated_at: new Date().toISOString() };
+  }
   slotsEl.addEventListener("input", updateProgress);
   slotsEl.addEventListener("click", async e => {
     const btn = e.target.closest(".saveOne"); if (!btn) return;
@@ -91,27 +197,12 @@
       statusEl.textContent = "Fill " + label(h) + " first 🙂"; return;
     }
     btn.textContent = "Saving…";
-    const { error } = await db.from("priya_day_slots").upsert({
-      day: dayEl.value, hour: h,
-      activity: document.getElementById("act-" + h).value.trim(),
-      category: document.getElementById("cat-" + h).value,
-      mood: document.getElementById("mood-" + h).value,
-      updated_at: new Date().toISOString()
-    }, { onConflict: "day,hour" });
+    const { error } = await db.from("priya_day_slots").upsert(rowFor(h), { onConflict: "day,hour" });
     btn.textContent = error ? "Try again" : "Saved ✓";
     statusEl.textContent = error ? "❌ " + error.message : "Saved ✓ " + label(h) + " for " + dayEl.value;
     setTimeout(() => btn.textContent = "Save this hour ✓", 2000);
     updateProgress();
   });
-
-  function client(){
-    if (SUPABASE_URL.includes("PASTE_")) {
-      statusEl.textContent = "⚠️ Supabase URL/key not pasted yet — see README Step 4.";
-      return null;
-    }
-    return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  }
-
   async function load(){
     const db = client(); if (!db) return;
     statusEl.textContent = "Loading…";
@@ -127,30 +218,143 @@
     });
     statusEl.textContent = "Loaded " + dayEl.value + " — " + updateProgress() + "/12 hours filled.";
   }
-
   async function save(){
     const db = client(); if (!db) return;
     const rows = HOURS
       .filter(h => document.getElementById("act-" + h).value.trim() || document.getElementById("cat-" + h).value)
-      .map(h => ({
-        day: dayEl.value, hour: h,
-        activity: document.getElementById("act-" + h).value.trim(),
-        category: document.getElementById("cat-" + h).value,
-        mood: document.getElementById("mood-" + h).value,
-        updated_at: new Date().toISOString()
-      }));
+      .map(rowFor);
     if (!rows.length) { statusEl.textContent = "Fill at least one hour first 🙂"; return; }
     statusEl.textContent = "Saving…";
-    const { error } = await db.from("priya_day_slots")
-      .upsert(rows, { onConflict: "day,hour" });
+    const { error } = await db.from("priya_day_slots").upsert(rows, { onConflict: "day,hour" });
     statusEl.textContent = error ? "❌ " + error.message
       : "Saved ✓ " + rows.length + "/12 hours for " + dayEl.value;
   }
 
+  // ---------- Monthly report ----------
+  function monthRange(ym){
+    const [y, m] = ym.split("-").map(Number);
+    const start = ym + "-01";
+    const end = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10);
+    const prev = new Date(Date.UTC(y, m - 2, 1)).toISOString().slice(0, 7);
+    return { start, end, prev };
+  }
+  async function monthRows(db, ym){
+    const { start, end } = monthRange(ym);
+    const { data, error } = await db.from("priya_day_slots")
+      .select("day,hour,category").gte("day", start).lt("day", end);
+    if (error) throw error;
+    return data || [];
+  }
+  const countCat = (rows, cat) => rows.filter(r => r.category === cat).length;
+  async function loadReport(){
+    const db = client(); if (!db) return;
+    const ym = document.getElementById("reportMonth").value || todayIST().slice(0, 7);
+    try {
+      const rows = await monthRows(db, ym);
+      const prevRows = await monthRows(db, monthRange(ym).prev);
+      const study = countCat(rows, "Studying"), klass = countCat(rows, "Went to class");
+      document.getElementById("studyHours").textContent = study + "h";
+      document.getElementById("classHours").textContent = klass + "h";
+      const cmp = (now, before) => "last month " + before + "h · " + (now >= before ? "▲ " : "▼ ") + Math.abs(now - before) + "h";
+      document.getElementById("studyCompare").textContent = cmp(study, countCat(prevRows, "Studying"));
+      document.getElementById("classCompare").textContent = cmp(klass, countCat(prevRows, "Went to class"));
+      // Week by week (days 1-7, 8-14, 15-21, 22-28, 29+)
+      let weeklyHtml = "";
+      for (let w = 0; w < 5; w++) {
+        const inWeek = rows.filter(r => Math.floor((+r.day.slice(8, 10) - 1) / 7) === w);
+        const s = countCat(inWeek, "Studying"), c = countCat(inWeek, "Went to class");
+        const max = Math.max(s, c, 1);
+        weeklyHtml += '<div class="barRow"><span>Week ' + (w + 1) + ' study</span><div class="track"><div class="fill study" style="width:' + (s / max * 100) + '%"></div></div><b>' + s + 'h</b></div>' +
+                      '<div class="barRow"><span>Week ' + (w + 1) + ' class</span><div class="track"><div class="fill" style="width:' + (c / max * 100) + '%"></div></div><b>' + c + 'h</b></div>';
+      }
+      document.getElementById("weekly").innerHTML = weeklyHtml;
+      const cats = CATEGORIES.filter(Boolean).map(c => [c, countCat(rows, c)]).sort((a, b) => b[1] - a[1]);
+      const maxCat = Math.max(...cats.map(c => c[1]), 1);
+      document.getElementById("allCats").innerHTML = cats.map(([c, n]) =>
+        '<div class="barRow"><span>' + esc(c) + '</span><div class="track"><div class="fill" style="width:' + (n / maxCat * 100) + '%"></div></div><b>' + n + 'h</b></div>').join("");
+      statusEl.textContent = "Report for " + ym + " ✓";
+    } catch (e) { statusEl.textContent = "❌ " + e.message; }
+  }
+
+  // ---------- Materials + doubts ----------
+  async function loadMaterials(){
+    const db = client(); if (!db) return;
+    const { data, error } = await db.from("priya_materials").select("*").order("created_at", { ascending: false });
+    const el = document.getElementById("matList");
+    if (error) { el.innerHTML = '<p class="muted">❌ ' + esc(error.message) + '</p>'; return; }
+    el.innerHTML = (data && data.length) ? data.map(m =>
+      '<div class="item"><b>' + esc(m.title) + '</b> <span class="muted">· ' + esc(m.subject) + '</span>' +
+      (m.link ? '<br><a href="' + esc(m.link) + '" target="_blank" rel="noopener">Open link</a>' : "") +
+      (m.note ? '<br><span class="muted">' + esc(m.note) + '</span>' : "") + '</div>').join("")
+      : '<p class="muted">Nothing saved yet — add your first material above 🌸</p>';
+  }
+  document.getElementById("matForm").onsubmit = async e => {
+    e.preventDefault();
+    const db = client(); if (!db) return;
+    const { error } = await db.from("priya_materials").insert({
+      subject: document.getElementById("matSubject").value.trim(),
+      title: document.getElementById("matTitle").value.trim(),
+      link: document.getElementById("matLink").value.trim(),
+      note: document.getElementById("matNote").value.trim()
+    });
+    statusEl.textContent = error ? "❌ " + error.message : "Material saved ✓";
+    if (!error) { e.target.reset(); loadMaterials(); }
+  };
+  async function loadDoubts(){
+    const db = client(); if (!db) return;
+    const { data, error } = await db.from("priya_doubts").select("*").order("created_at", { ascending: false }).limit(20);
+    const el = document.getElementById("doubtList");
+    if (error) { el.innerHTML = '<p class="muted">❌ ' + esc(error.message) + '</p>'; return; }
+    el.innerHTML = (data && data.length) ? data.map(d =>
+      '<div class="item">❓ ' + esc(d.question) +
+      (d.answer ? '<br><span class="muted">💗 ' + esc(d.answer) + '</span>' : '<br><span class="muted">waiting for answer…</span>') +
+      '</div>').join("") : "";
+  }
+  document.getElementById("doubtForm").onsubmit = async e => {
+    e.preventDefault();
+    const db = client(); if (!db) return;
+    const { error } = await db.from("priya_doubts").insert({
+      question: document.getElementById("doubtText").value.trim()
+    });
+    statusEl.textContent = error ? "❌ " + error.message : "Doubt saved ✓ Thozhi will get your answer 💗";
+    if (!error) { e.target.reset(); loadDoubts(); }
+  };
+
+  // ---------- Profile ----------
+  async function loadProfile(){
+    const db = client(); if (!db) return;
+    try {
+      const ym = todayIST().slice(0, 7);
+      const rows = await monthRows(db, ym);
+      document.getElementById("monthTotal").textContent = rows.length + "h";
+      document.getElementById("monthDetail").textContent =
+        "Studying " + countCat(rows, "Studying") + "h · Class " + countCat(rows, "Went to class") + "h";
+      const { data, error } = await db.from("priya_day_slots").select("day").order("day", { ascending: false }).limit(500);
+      if (error) throw error;
+      const days = [...new Set((data || []).map(r => r.day))];
+      let streak = 0;
+      const cursor = new Date(todayIST() + "T00:00:00Z");
+      if (!days.includes(cursor.toISOString().slice(0, 10))) cursor.setUTCDate(cursor.getUTCDate() - 1);
+      while (days.includes(cursor.toISOString().slice(0, 10))) {
+        streak++; cursor.setUTCDate(cursor.getUTCDate() - 1);
+      }
+      document.getElementById("streak").textContent = streak;
+    } catch (e) { statusEl.textContent = "❌ " + e.message; }
+  }
+  const darkToggle = document.getElementById("darkToggle");
+  if (localStorage.getItem("priya-theme") === "dark") { document.body.classList.add("dark"); darkToggle.checked = true; }
+  darkToggle.onchange = () => {
+    document.body.classList.toggle("dark", darkToggle.checked);
+    localStorage.setItem("priya-theme", darkToggle.checked ? "dark" : "light");
+  };
+
+  // ---------- Start ----------
   dayEl.value = todayIST();
+  document.getElementById("reportMonth").value = todayIST().slice(0, 7);
   buildSlots();
   document.getElementById("loadBtn").onclick = load;
   document.getElementById("saveBtn").onclick = save;
+  document.getElementById("reportBtn").onclick = loadReport;
   dayEl.onchange = load;
   load();
 </script>
