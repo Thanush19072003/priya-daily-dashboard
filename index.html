@@ -22,6 +22,8 @@
   .row{display:flex;gap:8px;flex-wrap:wrap}
   .row input[type=text]{flex:1 1 100%}
   .row select{flex:1}
+  .delOne,.delMat,.delDoubt{background:var(--card);color:#c0392b;border:1.5px solid #e8a49c;padding:7px 12px;font-size:13px;border-radius:10px;cursor:pointer;margin-top:6px}
+  .delOne{flex:1 1 100%}
   .saveOne{flex:1 1 100%;padding:9px;font-size:14px;background:var(--card);color:var(--accent);border:1.5px solid var(--accent2)}
   #status{margin:10px 0;font-weight:600;color:var(--accent);min-height:20px}
   .progress{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:14px}
@@ -169,7 +171,8 @@
         '<div class="row"><input type="text" placeholder="What did you do?" id="act-' + h + '">' +
         '<select id="cat-' + h + '">' + CATEGORIES.map(c => '<option>' + c + '</option>').join("") + '</select>' +
         '<select id="mood-' + h + '">' + MOODS.map(m => '<option>' + m + '</option>').join("") + '</select>' +
-        '<button type="button" class="saveOne" data-hour="' + h + '">Save this hour ✓</button></div>';
+        "<button type='button' class='saveOne' data-hour='" + h + "'>Save this hour ✓</button>" +
+        "<button type='button' class='delOne' data-hour='" + h + "'>Delete this hour 🗑</button></div>";
       slotsEl.appendChild(d);
     });
     updateProgress();
@@ -190,6 +193,20 @@
   }
   slotsEl.addEventListener("input", updateProgress);
   slotsEl.addEventListener("click", async e => {
+    const del = e.target.closest(".delOne");
+    if (del) {
+      const h = +del.dataset.hour;
+      if (!confirm("Delete " + label(h) + " for " + dayEl.value + "?")) return;
+      const db = client(); if (!db) return;
+      const { error } = await db.from("priya_day_slots").delete().eq("day", dayEl.value).eq("hour", h);
+      if (error) { statusEl.textContent = "❌ " + error.message; return; }
+      document.getElementById("act-" + h).value = "";
+      document.getElementById("cat-" + h).value = "";
+      document.getElementById("mood-" + h).value = "";
+      statusEl.textContent = "Deleted ✓ " + label(h);
+      updateProgress();
+      return;
+    }
     const btn = e.target.closest(".saveOne"); if (!btn) return;
     const h = +btn.dataset.hour;
     const db = client(); if (!db) return;
@@ -285,9 +302,18 @@
     el.innerHTML = (data && data.length) ? data.map(m =>
       '<div class="item"><b>' + esc(m.title) + '</b> <span class="muted">· ' + esc(m.subject) + '</span>' +
       (m.link ? '<br><a href="' + esc(m.link) + '" target="_blank" rel="noopener">Open link</a>' : "") +
-      (m.note ? '<br><span class="muted">' + esc(m.note) + '</span>' : "") + '</div>').join("")
+      (m.note ? '<br><span class="muted">' + esc(m.note) + '</span>' : "") +
+      '<br><button type="button" class="delMat" data-id="' + m.id + '">Delete 🗑</button></div>').join("")
       : '<p class="muted">Nothing saved yet — add your first material above 🌸</p>';
   }
+  document.getElementById("matList").addEventListener("click", async e => {
+    const btn = e.target.closest(".delMat"); if (!btn) return;
+    if (!confirm("Delete this material?")) return;
+    const db = client(); if (!db) return;
+    const { error } = await db.from("priya_materials").delete().eq("id", btn.dataset.id);
+    statusEl.textContent = error ? "❌ " + error.message : "Material deleted ✓";
+    if (!error) loadMaterials();
+  });
   document.getElementById("matForm").onsubmit = async e => {
     e.preventDefault();
     const db = client(); if (!db) return;
@@ -308,8 +334,16 @@
     el.innerHTML = (data && data.length) ? data.map(d =>
       '<div class="item">❓ ' + esc(d.question) +
       (d.answer ? '<br><span class="muted">💗 ' + esc(d.answer) + '</span>' : '<br><span class="muted">waiting for answer…</span>') +
-      '</div>').join("") : "";
+      '<br><button type="button" class="delDoubt" data-id="' + d.id + '">Delete 🗑</button></div>').join("") : "";
   }
+  document.getElementById("doubtList").addEventListener("click", async e => {
+    const btn = e.target.closest(".delDoubt"); if (!btn) return;
+    if (!confirm("Delete this doubt?")) return;
+    const db = client(); if (!db) return;
+    const { error } = await db.from("priya_doubts").delete().eq("id", btn.dataset.id);
+    statusEl.textContent = error ? "❌ " + error.message : "Doubt deleted ✓";
+    if (!error) loadDoubts();
+  });
   document.getElementById("doubtForm").onsubmit = async e => {
     e.preventDefault();
     const db = client(); if (!db) return;
